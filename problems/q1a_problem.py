@@ -34,13 +34,15 @@ class q1a_problem:
     @log_function
     def getStartState(self):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.startingGameState.getPacmanPosition()
+
 
 
     @log_function
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.startingGameState.hasFood(*state)
+
 
     @log_function
     def getSuccessors(self, state):
@@ -56,6 +58,16 @@ class q1a_problem:
         """
         # ------------------------------------------
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        successor = []
+
+        for action, (dx, dy) in Actions._directionsAsList:
+
+            new_loc = (state[0] + dx, state[1] + dy)
+            if self.startingGameState.hasWall(*new_loc) or action == Directions.STOP:
+                continue
+            successor.append((new_loc, action, 1))
+
+        return successor
 
 
