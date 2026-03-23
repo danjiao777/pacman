@@ -27,50 +27,79 @@ class AStarData:
         # init close, init open
 
         self.opened_list = util.PriorityQueue()
-        self.closed_list = set()
-        self.goal_state = None
+        self.goals_state = None
+        self.closed_list = {}  #{state: (parent_state, action, cost)}
+
 
 def astar_initialise(problem: q1a_problem):
     # YOUR CODE HERE
 
-    # node -> ((5,5), [])
     start_state = problem.getStartState()
-    start_node = (start_state, [])
     astarData = AStarData()
 
-    astarData.goal_state = problem.startingGameState.getFood().asList()[0]
+    # Retrieve all available food dots as targets
+    astarData.goals_state = problem.startingGameState.getFood().asList()[0]
 
-    hn, gn = astar_heuristic(start_state, astarData.goal_state), len(start_node[1])
+    # Calculate initial heuristic (h) and actual cost (g)
+    hn, gn = astar_heuristic(start_state, astarData.goals_state), 0
     fn = hn + gn
-    astarData.opened_list.update(start_node, fn)
+
+    # Push the start state into the priority queue
+    astarData.opened_list.push(start_state, fn)
+
+    # Initialize the start state in the tracking dictionary
+    # (No parent, no action, cost is 0)
+    astarData.closed_list[start_state] = (None, None, 0)
 
     return astarData
 
 def astar_loop_body(problem: q1a_problem, astarData: AStarData):
     # YOUR CODE HERE
+
+    # Frontier is empty, no path exists
     if astarData.opened_list.isEmpty():
         return True, None
 
-    parent_node = astarData.opened_list.pop()
-    current_state = parent_node[0]
-    if current_state in astarData.closed_list:
-        return False, None
+    # Pop the state with the lowest f(n) value
+    current_state = astarData.opened_list.pop()
 
+    # Retrieve the exact g(n) cost from the dictionary (index 2 is cost)
+    current_cost = astarData.closed_list[current_state][2]
+
+    # === Goal Check & Path Reconstruction ===
     if problem.isGoalState(current_state):
-        return True, parent_node[1]
+        final_path = []
 
-    astarData.closed_list.add(current_state)
+        # Backtrack using the parent pointers until reaching the start state (parent is None)
+        while astarData.closed_list[current_state][0] is not None:
+            parent_state, action, _ = astarData.closed_list[current_state]
+            final_path.append(action)
+            current_state = parent_state
 
-    successors = problem.getSuccessors(current_state) #(new_loc, action, 1)
+        # Reverse the path
+        final_path.reverse()
+        return True, final_path
 
-    for successor in successors:
-        child_node = (successor[0], parent_node[1] + [successor[1]])
-        if child_node[0] in astarData.closed_list:
-            continue
+    # === Expand Node ===
+    successors = problem.getSuccessors(current_state)
 
-        hn, gn = astar_heuristic(successor[0], astarData.goal_state), len(child_node[1])
-        fn = hn + gn
-        astarData.opened_list.update(child_node, fn)
+    for next_state, action, step_cost in successors:
+        # Check historical records for eager duplicate detection
+        historical_record = astarData.closed_list.get(next_state)
+        new_cost = step_cost + current_cost
+
+        # If it's a completely new node, a strictly cheaper path to a visited node
+        if historical_record is None or new_cost < historical_record[2]:
+            # 1. Register or update the optimal path details in the dictionary
+            astarData.closed_list[next_state] = (current_state, action, new_cost)
+
+            # 2. Calculate the heuristic and the new f(n) score
+            hn = astar_heuristic(next_state, astarData.goals_state)
+            fn = new_cost + hn
+
+            # 3. Use 'update' instead of 'push' to keep the queue lean
+            # It updates the priority if the state exists, or inserts it if it doesn't
+            astarData.opened_list.update(next_state, fn)
 
     return False, None
 
