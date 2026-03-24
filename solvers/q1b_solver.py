@@ -68,6 +68,7 @@ def astar_loop_body(problem: q1b_problem, astarData: AStarData):
         final_path = []
 
         # Backtrack using the parent pointers until reaching the start state (parent is None)
+        # {state: (parent_state, action, cost)}
         while astarData.closed_list[current_state][0] is not None:
             parent_state, action, _ = astarData.closed_list[current_state]
             final_path.append(action)
@@ -94,7 +95,6 @@ def astar_loop_body(problem: q1b_problem, astarData: AStarData):
             hn = astar_heuristic(next_state, astarData.goals_state)
             fn = new_cost + hn
 
-            # 3. Use 'update' instead of 'push' to keep the queue lean
             # It updates the priority if the state exists, or inserts it if it doesn't
             astarData.opened_list.update(next_state, fn)
 
@@ -102,7 +102,8 @@ def astar_loop_body(problem: q1b_problem, astarData: AStarData):
 
 
 def astar_heuristic(current, goals):
-    # YOUR CODE HERE
+    # YOUR CODE HER
+
     if not goals:
         return 0
     return min([util.manhattanDistance(current, goal) for goal in goals])

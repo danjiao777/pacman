@@ -30,15 +30,20 @@ class q1c_problem:
     @log_function
     def getStartState(self):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        food_tuple = tuple(self.startingGameState.getFood().asList())
+        state = (self.startingGameState.getPacmanPosition(), food_tuple)
+        return state
 
     @log_function
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        return len(state[1]) == 0
 
     @log_function
     def getSuccessors(self, state):
+
+
         """
         Returns successor states, the actions they require, and a cost of 1.
 
@@ -50,5 +55,22 @@ class q1c_problem:
          cost of expanding to that successor
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        successor = []
+
+        for action, (dx, dy) in Actions._directionsAsList:
+
+            current_loc, remaining_food = state[0], state[1]
+            new_loc = (current_loc[0] + dx, current_loc[1] + dy)
+
+            if self.startingGameState.hasWall(*new_loc) or action == Directions.STOP:
+                continue
+
+            food_list = list(remaining_food)
+            if new_loc in remaining_food:
+                food_list.remove(new_loc)
+
+            next_state = (new_loc, tuple(food_list))
+            successor.append((next_state, action, 1))
+
+        return successor
 

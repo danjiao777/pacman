@@ -38,7 +38,7 @@ def astar_initialise(problem: q1a_problem):
     astarData = AStarData()
 
     # Retrieve all available food dots as targets
-    astarData.goals_state = problem.startingGameState.getFood().asList()[0]
+    astarData.goals_state = problem.startingGameState.getFood().asList()[0] #asList() from Grid
 
     # Calculate initial heuristic (h) and actual cost (g)
     hn, gn = astar_heuristic(start_state, astarData.goals_state), 0
@@ -97,7 +97,7 @@ def astar_loop_body(problem: q1a_problem, astarData: AStarData):
             hn = astar_heuristic(next_state, astarData.goals_state)
             fn = new_cost + hn
 
-            # 3. Use 'update' instead of 'push' to keep the queue lean
+            # 3. Use 'update' to keep the queue lean
             # It updates the priority if the state exists, or inserts it if it doesn't
             astarData.opened_list.update(next_state, fn)
 
