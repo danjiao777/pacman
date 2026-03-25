@@ -103,7 +103,7 @@ def astar_loop_body(problem: q1b_problem, astarData: AStarData):
 
 def astar_heuristic(current, goals):
     # YOUR CODE HER
-
+    
     if not goals:
         return 0
     return min([util.manhattanDistance(current, goal) for goal in goals]) *1.001
