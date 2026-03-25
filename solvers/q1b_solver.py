@@ -29,34 +29,13 @@ class AStarData:
         self.closed_list = {}  #{state: (parent_state, action, cost)}
 
 
-
-
 def astar_initialise(problem: q1b_problem):
     # YOUR CODE HERE
     start_state = problem.getStartState()
     astarData = AStarData()
 
-    # get goal state use bfs
-    bfs_queue = util.Queue()
-    bfs_queue.push(start_state)
-    bfs_visited = {start_state}
-
-    while not bfs_queue.isEmpty():
-        current_bfs_state = bfs_queue.pop()
-
-        if problem.isGoalState(current_bfs_state):
-            astarData.goals_state = current_bfs_state
-            break
-
-        for next_bfs_state, action, _ in problem.getSuccessors(current_bfs_state):
-            if next_bfs_state not in bfs_visited:
-
-                bfs_visited.add(next_bfs_state)
-                bfs_queue.push(next_bfs_state)
-
     # Retrieve all available food dots as targets
-
-    # astarData.goals_state = problem.startingGameState.getFood().asList()
+    astarData.goals_state = problem.startingGameState.getFood().asList()
 
     # Calculate initial heuristic (h) and actual cost (g)
     hn, gn = astar_heuristic(start_state, astarData.goals_state), 0
@@ -122,7 +101,9 @@ def astar_loop_body(problem: q1b_problem, astarData: AStarData):
     return False, None
 
 
-def astar_heuristic(current, goal):
+def astar_heuristic(current, goals):
     # YOUR CODE HER
 
-    return util.manhattanDistance(current, goal)
+    if not goals:
+        return 0
+    return min([util.manhattanDistance(current, goal) for goal in goals])

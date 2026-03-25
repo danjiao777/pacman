@@ -1,0 +1,17 @@
+Loading SearchAgent from <module 'SearchAgent' from 'E:\\ai\\fit5047\\danjiao7\\./agents\\searchAgents.py'>
+Loading q1a_solver from <module 'q1a_solver' from 'E:\\ai\\fit5047\\danjiao7\\./solvers\\q1a_solver.py'>
+Loading q1a_problem from <module 'q1a_problem' from 'E:\\ai\\fit5047\\danjiao7\\./problems\\q1a_problem.py'>
+[SearchAgent] using search function q1a_solver
+[SearchAgent] using problem type q1a_problem
+Loading RandomGhost from <module 'RandomGhost' from 'E:\\ai\\fit5047\\danjiao7\\./agents\\randomGhost.py'>
+layouts/q1a_tinyMaze.lay
+<class 'tuple'>
+Number of node expansions: 1
+Path found with total cost of 0 in 0.0000000000 seconds
+Remaining Food: 1
+moveHistory: [[]]
+pathLength: [0]
+Average Score: 0.0
+Scores:        0.0
+Win Rate:      0/1 (0.00)
+Record:        Draw
