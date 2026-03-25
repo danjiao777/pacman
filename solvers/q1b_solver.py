@@ -106,4 +106,4 @@ def astar_heuristic(current, goals):
 
     if not goals:
         return 0
-    return min([util.manhattanDistance(current, goal) for goal in goals])
+    return min([util.manhattanDistance(current, goal) for goal in goals]) *1.001
