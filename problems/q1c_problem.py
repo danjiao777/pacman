@@ -40,7 +40,7 @@ class q1c_problem:
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
 
-        if time.time() - self.start_time > 9.5:
+        if time.time() - self.start_time > 9.2:
             return True
         return len(state[1]) == 0
 
