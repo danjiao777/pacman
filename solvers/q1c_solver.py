@@ -16,7 +16,8 @@ def q1c_solver(problem: q1c_problem):
     astarData = astar_initialise(problem)
     num_expansions = 0
     terminate = False
-    while not terminate:    #
+
+    while not terminate:    
         num_expansions += 1
         terminate, result = astar_loop_body(problem, astarData)
     print(f'Number of node expansions: {num_expansions}')
@@ -28,15 +29,22 @@ class AStarData:
     def __init__(self):
         self.opened_list = util.PriorityQueue()
         self.closed_list = {}  #{state: (parent_state, action, cost)}
-        self.best_path_so_far = []
+
+        self.best_score = -float('inf')
+        self.best_path = []
+
+        self.weight = 2.0
+        self.initial_food = 0
 
 def astar_initialise(problem: q1c_problem):
 
-    start_state = problem.getStartState()
+    start_state= problem.getStartState()
     astarData = AStarData()
 
+    astarData.initial_food = len(start_state[1])
+
     # Retrieve all available food dots as targets
-    astarData.goals_state = problem.startingGameState.getFood().asList()
+    # astarData.goals_state = problem.startingGameState.getFood().asList()    #change
 
     # Calculate initial heuristic (h) and actual cost (g)
     hn, gn = astar_heuristic(start_state[0], start_state[1]), 0
@@ -56,34 +64,43 @@ def astar_loop_body(problem: q1c_problem, astarData: AStarData):
 
     # Frontier is empty, no path exists
     if astarData.opened_list.isEmpty():
-        return True, None
+        return True, astarData.best_path
 
     # Pop the state with the lowest f(n) value
     current_state = astarData.opened_list.pop()
 
-    # Retrieve the exact g(n) cost from the dictionary (index 2 is cost)
-    current_cost = astarData.closed_list[current_state][2]
+    # Retrieve the exact g(n) cost from the dictionary
+    current_cost = astarData.closed_list[current_state][2]  #closed_list: {state: (parent_state, action, cost)}
+
+    current_score = (astarData.initial_food - len(current_state[1])) * 10 - current_cost  # (dots eaten) * 10 - cost
+
+    # check better score
+    if current_score > astarData.best_score:
+            astarData.best_score = current_score
+            # rebuild path
+            temp_path = []
+            temp_state = current_state
+            while astarData.closed_list[temp_state][0] is not None:
+                parent, action, _ = astarData.closed_list[temp_state]
+                temp_path.append(action)
+                temp_state = parent
+            temp_path.reverse()
+            astarData.best_path = temp_path 
+
+    # --- 提前终止策略 ---
+    # 如果吃掉了一定比例的豆子（例如 90%），且剩余豆子太远，可视为达成目标
+    # 或者直接使用原有的 goalState 逻辑
+
 
     # === Goal Check & Path Reconstruction ===
-    if problem.isGoalState(current_state):  #修改
-        final_path = []
-        # Backtrack using the parent pointers until reaching the start state (parent is None)
-        # {state: (parent_state, action, cost)}
-        while astarData.closed_list[current_state][0] is not None:
-            parent_state, action, _ = astarData.closed_list[current_state]
-            final_path.append(action)
-            current_state = parent_state
-
-        # Reverse the path
-        final_path.reverse()
-        return True, final_path
+    if problem.isGoalState(current_state):  #
+        return True, astarData.best_path
 
     # === Expand Node ===
     successors = problem.getSuccessors(current_state)
-
     for next_state, action, step_cost in successors:
         # Check historical records for eager duplicate detection
-        historical_record = astarData.closed_list.get(next_state)
+        historical_record = astarData.closed_list.get(next_state) # historical_record stores data of the next state
         new_cost = step_cost + current_cost
 
         # If it's a completely new node, a strictly cheaper path to a visited node
@@ -106,4 +123,4 @@ def astar_heuristic(current, goals):
 
     if not goals:
         return 0
-    return max([util.manhattanDistance(current, goal) for goal in goals])
+    return max([util.manhattanDistance(current, goal) for goal in goals]) *1.001

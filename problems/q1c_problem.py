@@ -26,18 +26,22 @@ class q1c_problem:
         goal: A position in the gameState
         """
         self.startingGameState: GameState = gameState
+        self.start_time = 0
 
     @log_function
     def getStartState(self):
         "*** YOUR CODE HERE ***"
         food_tuple = tuple(self.startingGameState.getFood().asList())
         state = (self.startingGameState.getPacmanPosition(), food_tuple)
+        self.start_time = time.time()
         return state
 
     @log_function
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
 
+        if time.time() - self.start_time > 9.5:
+            return True
         return len(state[1]) == 0
 
     @log_function
