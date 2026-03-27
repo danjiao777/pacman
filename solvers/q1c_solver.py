@@ -10,7 +10,6 @@ from problems.q1c_problem import q1c_problem
 # DO NOT MODIFY END #
 #-------------------#
 
-import random
 
 def q1c_solver(problem: q1c_problem):
 
@@ -58,7 +57,7 @@ def assemble_gen(start_loc, food_tuple, problem, dist_cache):
         # 1. look around
         if adjacent_foods:
             # Food is nearby, randomly choose one
-            chosen_pos, chosen_action = random.choice(adjacent_foods)
+            chosen_pos, chosen_action = problem.randomeChoose(adjacent_foods)
             dist = 1
             path_segment = [chosen_action] 
 
@@ -113,7 +112,7 @@ def find_nearest_food(start_loc, unvisited, problem):
                 queue.push((next_pos, path + [action]))
                 
     #If there are multiple equally close foods, choose one randomly
-    return random.choice(closest_targets)
+    return problem.randomeChoose(closest_targets)
 
 
 
@@ -121,8 +120,7 @@ def find_nearest_food(start_loc, unvisited, problem):
 def GAs_loopbody(problem, genData: Genetic):
 
 
-
-    test_gene = random.choice(genData.gens_library)
+    test_gene = problem.randomeChoose(genData.gens_library)
 
     start_state = problem.getStartState()
     current_pos = start_state[0]
@@ -130,7 +128,6 @@ def GAs_loopbody(problem, genData: Genetic):
     full_actions = [] 
     total_cost = 0    
     
-  
     for next_dot in test_gene:
 
         dist, path_segment = genData.dist_cache[(current_pos, next_dot)]

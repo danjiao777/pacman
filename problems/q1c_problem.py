@@ -6,7 +6,7 @@ import util
 from game import Actions, Agent, Directions
 from logs.search_logger import log_function
 from pacman import GameState
-
+import random
 
 class q1c_problem:
     """
@@ -28,6 +28,10 @@ class q1c_problem:
         self.startingGameState: GameState = gameState
         # record time
         self.start_time = time.time()
+
+    def randomeChoose(self, object):
+
+        return random.choice(object)
 
 
     def filter_reachable_food(self, start_pos, all_food):
