@@ -105,12 +105,11 @@ class q1c_problem:
         """
         "*** YOUR CODE HERE ***"
         successors = []
+        print(f'state: {state}')
         for action, (dx, dy) in Actions._directionsAsList:
             if action == Directions.STOP:
                 continue
-            
             x, y = state
-            print(state)
             next_x, next_y = int(x + dx), int(y + dy)
             
             if not self.startingGameState.hasWall(next_x, next_y):
