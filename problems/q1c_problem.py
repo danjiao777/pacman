@@ -109,14 +109,10 @@ class q1c_problem:
             if action == Directions.STOP:
                 continue
             
-            if isinstance(state[0], tuple):
-                # 如果是，说明评测机传了 ((x,y), food) 进来
-                x, y = state[0]
-
-            else:
-                x, y = state
-
+            x, y = state
+            print(state)
             next_x, next_y = int(x + dx), int(y + dy)
+            
             if not self.startingGameState.hasWall(next_x, next_y):
                 successors.append(((next_x, next_y), action, 1))
         return successors
