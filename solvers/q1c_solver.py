@@ -19,6 +19,7 @@ def q1c_solver(problem: q1c_problem):
         terminate, result = GAs_loopbody(problem, genData)
 
     return result
+
     # start_state (pacman_loc, food_tuple)
     #pos_matrix {(pos1, pos2): (dist, path)}
 
