@@ -6,10 +6,11 @@ import logging
 
 import util
 from problems.q1c_problem import q1c_problem
-import random
 #-------------------#
 # DO NOT MODIFY END #
 #-------------------#
+
+import random
 
 def q1c_solver(problem: q1c_problem):
 
