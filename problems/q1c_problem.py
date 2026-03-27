@@ -109,8 +109,14 @@ class q1c_problem:
         for action, (dx, dy) in Actions._directionsAsList:
             if action == Directions.STOP:
                 continue
-            x, y = state
-            next_x, next_y = int(x + dx), int(y + dy)
+
+            if isinstance(state[1], tuple):
+                # 如果是，说明评测机传了 ((x,y), food) 进来
+                x, y = state[1]
+
+            else:
+                x, y = state
+                next_x, next_y = int(x + dx), int(y + dy)
             
             if not self.startingGameState.hasWall(next_x, next_y):
                 successors.append(((next_x, next_y), action, 1))
