@@ -76,16 +76,16 @@ def astar_loop_body(problem: q1c_problem, astarData: AStarData):
 
     # check better score
     if current_score > astarData.best_score:
-            astarData.best_score = current_score
-            # rebuild path
-            temp_path = []
-            temp_state = current_state
-            while astarData.closed_list[temp_state][0] is not None:
-                parent, action, _ = astarData.closed_list[temp_state]
-                temp_path.append(action)
-                temp_state = parent
-            temp_path.reverse()
-            astarData.best_path = temp_path 
+        astarData.best_score = current_score
+        # rebuild path
+        temp_path = []
+        temp_state = current_state
+        while astarData.closed_list[temp_state][0] is not None:
+            parent, action, _ = astarData.closed_list[temp_state]
+            temp_path.append(action)
+            temp_state = parent
+        temp_path.reverse()
+        astarData.best_path = temp_path 
 
     # --- 提前终止策略 ---
     # 如果吃掉了一定比例的豆子（例如 90%），且剩余豆子太远，可视为达成目标
