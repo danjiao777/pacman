@@ -26,32 +26,32 @@ class q1c_problem:
         goal: A position in the gameState
         """
         self.startingGameState: GameState = gameState
-        # 记录实例化（算法开始）的时间，作为 10 秒倒计时的起点
+        # record time
         self.start_time = time.time()
 
 
     def filter_reachable_food(self, start_pos, all_food):
         """
-        🚨 1 次极速全图体检 (BFS 染色)
-        像倒水一样蔓延全图，碰到的豆子就是活的，碰不到的就是死豆子！
+        bfs find all reachable food
         """
         queue = util.Queue()
         queue.push(start_pos)
         visited = {start_pos}
         reachable_food = []
-        food_set = set(all_food) # 用 set 加速判断
+        food_set = set(all_food) # use set 
 
         while not queue.isEmpty():
             current_pos = queue.pop()
 
-            # 碰到豆子了，赶紧收进口袋！
+            # a new food
+
             if current_pos in food_set:
                 reachable_food.append(current_pos)
-                # 极致优化：如果地图上所有的豆子都找到了，提前结束 BFS！
+                # if no food left in the map, break
                 if len(reachable_food) == len(food_set):
                     break
 
-            # 继续向四周探索空格
+            # look around
             for next_pos, action, _ in self.getSuccessors(current_pos):
                 if next_pos not in visited:
                     visited.add(next_pos)
@@ -63,20 +63,17 @@ class q1c_problem:
     def getStartState(self):
         "*** YOUR CODE HERE ***"
         """
-        🚨 核心改动：不再只返回位置，而是顺带交付造好的距离矩阵！
-        返回格式: ((Pacman起点, 活豆子元组), 距离矩阵)
-
+        ((Pacman start position, food_tuple), matrix)
         """
         raw_food_list = self.startingGameState.getFood().asList()
         pacman_pos = self.startingGameState.getPacmanPosition()
 
-        # 🚀 在开局的瞬间，跑一次体检，把死豆子直接扬了！
+        # get reachable_food
         valid_food_tuple = self.filter_reachable_food(pacman_pos, raw_food_list)
 
-        # 组装极其干净、绝对安全的物理状态
+        # 
         state = (pacman_pos, valid_food_tuple)
         
-        # 在交给 solver 之前的一瞬间，重置秒表！
         self.start_time = time.time()
         return state
     
