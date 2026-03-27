@@ -48,7 +48,7 @@ def astar_initialise(problem: q1c_problem):
 
     # Calculate initial heuristic (h) and actual cost (g)
     hn, gn = astar_heuristic(start_state[0], start_state[1]), 0
-    fn = hn + gn
+    fn = astarData.weight * hn + gn
 
     # Push the start state into the priority queue
     astarData.opened_list.push(start_state, fn)
@@ -110,7 +110,7 @@ def astar_loop_body(problem: q1c_problem, astarData: AStarData):
 
             # 2. Calculate the heuristic and the new f(n) score
             hn = astar_heuristic(next_state[0], next_state[1])
-            fn = new_cost + hn
+            fn = new_cost + astarData.weight * hn
 
             # It updates the priority if the state exists, or inserts it if it doesn't
             astarData.opened_list.update(next_state, fn)
@@ -123,4 +123,4 @@ def astar_heuristic(current, goals):
 
     if not goals:
         return 0
-    return max([util.manhattanDistance(current, goal) for goal in goals]) *1.001
+    return max([util.manhattanDistance(current, goal) for goal in goals])
