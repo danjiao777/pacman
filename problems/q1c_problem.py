@@ -66,7 +66,6 @@ class q1c_problem:
     def getaction(self, state):
 
         successors = []
-        print(f'state: {state}')
         for action, (dx, dy) in Actions._directionsAsList:
             if action == Directions.STOP:
                 continue
