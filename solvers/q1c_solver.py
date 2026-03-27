@@ -11,7 +11,6 @@ from problems.q1c_problem import q1c_problem
 # DO NOT MODIFY END #
 #-------------------#
 
-
 def q1c_solver(problem: q1c_problem):
 
     genData = initial_GAs(problem)
