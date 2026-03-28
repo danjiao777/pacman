@@ -127,12 +127,11 @@ def GAs_loopbody(problem, genData: Genetic):
     current_pos = start_state[0]
     
     full_actions = [] 
-    total_cost = 0    
+    total_cost = 0 
     
     for next_dot in test_gene:
 
         dist, path_segment = genData.dist_cache[(current_pos, next_dot)]
-        
 
         full_actions.extend(path_segment)
         total_cost += dist
