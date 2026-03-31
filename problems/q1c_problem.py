@@ -6,7 +6,6 @@ import util
 from game import Actions, Agent, Directions
 from logs.search_logger import log_function
 from pacman import GameState
-import random
 
 class q1c_problem:
     """
@@ -26,75 +25,20 @@ class q1c_problem:
         goal: A position in the gameState
         """
         self.startingGameState: GameState = gameState
-        # record time
-        self.start_time = time.time()
-
-    def randomeChoose(self, object):
-
-        return random.choice(object)
-
-
-    def filter_reachable_food(self, start_pos, all_food):
-        """
-        bfs find all reachable food
-        """
-        queue = util.Queue()
-        queue.push(start_pos)
-        visited = {start_pos}
-        reachable_food = []
-        food_set = set(all_food) # use set 
-
-        while not queue.isEmpty():
-            current_pos = queue.pop()
-
-            # a new food
-            if current_pos in food_set:
-                reachable_food.append(current_pos)
-                # if no food left in the map, break
-                if len(reachable_food) == len(food_set):
-                    break
-
-            # look around
-            for next_pos, action, _ in self.getaction(current_pos):
-                if next_pos not in visited:
-                    visited.add(next_pos)
-                    queue.push(next_pos)
-
-        return tuple(reachable_food)
-    
-
-    def getaction(self, state):
-
-        successors = []
-        for action, (dx, dy) in Actions._directionsAsList:
-            if action == Directions.STOP:
-                continue
-
-            else:
-                x, y = state
-                next_x, next_y = int(x + dx), int(y + dy)
-            
-            if not self.startingGameState.hasWall(next_x, next_y):
-                successors.append(((next_x, next_y), action, 1))
-        return successors
 
 
     @log_function
     def getStartState(self):
         "*** YOUR CODE HERE ***"
+
         """
-        ((Pacman start position, food_tuple), matrix)
+        (Pacman start position, food_tuple)
         """
-        raw_food_list = self.startingGameState.getFood().asList()
+        food_tuple = tuple(self.startingGameState.getFood().asList())
         pacman_pos = self.startingGameState.getPacmanPosition()
 
-        # get reachable_food
-        valid_food_tuple = self.filter_reachable_food(pacman_pos, raw_food_list)
+        state = (pacman_pos, tuple(food_tuple))
 
-        # 
-        state = (pacman_pos, valid_food_tuple)
-        
-        self.start_time = time.time()
         return state
     
 
@@ -102,10 +46,7 @@ class q1c_problem:
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
 
-        if time.time() - self.start_time > 9.5:
-            return True
         return len(state[1]) == 0
-
 
 
     @log_function
