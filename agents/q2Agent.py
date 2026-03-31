@@ -39,11 +39,6 @@ def scoreEvaluationFunction(currentGameState):
         closest_food_dist = min([util.manhattanDistance(pacman_pos, food) for food in food_list])
         score += 10.0 / (closest_food_dist + 0.1)
         
-        # 🌟 新增：所有豆子的全局重心引力，彻底打破局部对称
-        avg_x = sum(f[0] for f in food_list) / len(food_list)
-        avg_y = sum(f[1] for f in food_list) / len(food_list)
-        dist_to_center = abs(pacman_pos[0] - avg_x) + abs(pacman_pos[1] - avg_y)
-        score += 2.0 / (dist_to_center + 0.1)
 
     # ==========================================
     # 3. 战略目标：强烈鼓励吃大药丸
