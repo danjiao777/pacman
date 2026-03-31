@@ -201,7 +201,7 @@ class Q2_Agent(Agent):
             if visit_count > 0:
                 # 出现次数越多，扣分呈“指数/倍数级”恐怖增长！
                 # 比如：去过 1 次扣 300，去过 2 次扣 1200，去过 3 次扣 2700！
-                score -= (visit_count ** 2) * 300.0
+                score -= (visit_count ** 2) * 30
             
             # 记录能带来最高分的那个动作
             if score > max_score:
