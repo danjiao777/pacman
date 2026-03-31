@@ -9,96 +9,41 @@ from util import manhattanDistance
 
 
 def scoreEvaluationFunction(currentGameState):
-    """
-      This default evaluation function just returns the score of the state.
-      The score is the same one displayed in the Pacman GUI.
-
-      This evaluation function is meant for use with adversarial search agents
-      (not reflex agents).
-    """
-    # 1. 终局状态直接返回极值，一击必杀或提前剪枝
     if currentGameState.isWin():
         return float('inf')
     if currentGameState.isLose():
         return float('-inf')
 
-    # 拿到系统给的保底分
-    base_score = currentGameState.getScore()
-    bonus_score = 0.0
-
-    # 获取当前状态的所有情报
     pacman_pos = currentGameState.getPacmanPosition()
-    food_grid = currentGameState.getFood()
+    food_list = currentGameState.getFood().asList()
     ghost_states = currentGameState.getGhostStates()
-    walls = currentGameState.getWalls()
-
-    # ==========================================
-    # 雷达开启：设定 BFS 的最大探测半径（深度）
-    # ==========================================
-    SEARCH_RADIUS = 3
-
-    # 初始化 BFS 队列
-    queue = util.Queue()
-    queue.push((pacman_pos, 0))
-    visited = {pacman_pos}
-
-    # 提前把幽灵所在的格子提取出来，存成字典，方便后面用 O(1) 速度查找
-    # 格式: { (x, y): 幽灵对象 }
-    ghost_dict = {}
-    for ghost in ghost_states:
-        g_pos = ghost.getPosition()
-        # 幽灵坐标有时在动画中是浮点数，强转为整数格子以精准匹配
-        ghost_dict[(int(g_pos[0]), int(g_pos[1]))] = ghost
-
-    # 开始雷达波扩散
-    while not queue.isEmpty():
-        current_pos, dist = queue.pop()
-
-        # 起点(dist=0)不计分，只计算周围环境
-        if dist > 0:
-            # ------------------------------------------
-            # [加分项]：如果雷达扫到的这个格子里有豆子
-            # ------------------------------------------
-            if food_grid[current_pos[0]][current_pos[1]]:
-                # 距离越近，加分越多 (分子 10 可以微调)
-                bonus_score += 10.0 / dist
-
-            # ------------------------------------------
-            # [扣分项]：如果雷达扫到的这个格子里有幽灵
-            # ------------------------------------------
-            if current_pos in ghost_dict:
-                ghost = ghost_dict[current_pos]
-                if ghost.scaredTimer > 0:
-                    # 如果幽灵处于被吃豆人吃到大药丸后的“惊吓状态”
-                    # 它是行走的 200 分超级大餐！强烈吸引！
-                    bonus_score += 200.0 / dist
-                else:
-                    # 正常幽灵，极其危险！离得越近，扣分越惨烈！(分子 500 制造绝对排斥)
-                    bonus_score -= 500.0 / dist
-
-        # 只要还没到达雷达探测上限，就继续向四周的空地扩散
-        if dist < SEARCH_RADIUS:
-            x, y = current_pos
-            for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
-                next_x, next_y = x + dx, y + dy
-                
-                # 保证不撞墙且没重复扫描
-                if not walls[next_x][next_y] and (next_x, next_y) not in visited:
-                    visited.add((next_x, next_y))
-                    queue.push(((next_x, next_y), dist + 1))
-        # ==========================================
-        # 万一这是一个巨型地图，吃豆人雷达 5 步范围内既没有豆子也没有幽灵
-        # 它的 bonus_score 会是 0，导致它不知道往哪走而在原地左右抽搐。
-        # 此时我们用全局曼哈顿距离拉它一把，给它指出大方向：
-
-        if bonus_score == 0.0 and currentGameState.getNumFood() > 0:
-            food_list = food_grid.asList()
-            closest_food_dist = min([util.manhattanDistance(pacman_pos, food) for food in food_list])
-            bonus_score += 5.0 / closest_food_dist # 给个微弱的引力即可
+    capsules = currentGameState.getCapsules()
 
     score = currentGameState.getScore()
 
-    return score + bonus_score
+    # 1. 极速找豆：用曼哈顿距离代替 BFS
+    if food_list:
+        closest_food_dist = min([util.manhattanDistance(pacman_pos, food) for food in food_list])
+        score += 10.0 / (closest_food_dist + 0.1) # 加 0.1 防除零报错
+
+    # 2. 战略目标：强烈鼓励吃大药丸 (地图上剩下的大药丸越少，得分越高)
+    score -= len(capsules) * 30.0 
+
+    # 3. 极速幽灵威胁评估
+    for ghost in ghost_states:
+        ghost_pos = ghost.getPosition()
+        dist = util.manhattanDistance(pacman_pos, ghost_pos)
+        
+        if dist > 0:
+            if ghost.scaredTimer > 0:
+                # 幽灵惊吓中：化身猎手，强烈吸引
+                score += 200.0 / dist
+            else:
+                # 幽灵正常状态：极度危险，半径 2 以内强烈排斥
+                if dist <= 2:
+                    score -= 500.0 / dist
+
+    return score
 
 
 
