@@ -9,6 +9,8 @@ from util import manhattanDistance
 
 
 def scoreEvaluationFunction(currentGameState):
+    # 🌟 终极大奖：只要推演到这步能吃下最后一颗豆子引发胜利，直接返回无限大！
+    # Alpha-Beta 树看到 inf 会瞬间锁定这条绝杀路线！
     if currentGameState.isWin():
         return float('inf')
     if currentGameState.isLose():
@@ -19,32 +21,54 @@ def scoreEvaluationFunction(currentGameState):
     ghost_states = currentGameState.getGhostStates()
     capsules = currentGameState.getCapsules()
 
+    # 拿到系统基础分（原生系统里：吃 1 颗豆+10分，走 1 步-1分）
     score = currentGameState.getScore()
 
-    # 1. 极速找豆：用曼哈顿距离代替 BFS
+    # ==========================================
+    # 1. 清盘强迫症：剩下的豆子越少，分数越高！
+    # 这会逼迫吃豆人不要只在局部转悠，要有清空全图的大局观
+    # ==========================================
+    score -= len(food_list) * 20.0
+
+    # ==========================================
+    # 2. 极速找豆引力：向最近的豆子靠拢 (防止在空旷地带发呆)
+    # ==========================================
+
     if food_list:
+        # 原有的最近豆子引力
         closest_food_dist = min([util.manhattanDistance(pacman_pos, food) for food in food_list])
-        score += 10.0 / (closest_food_dist + 0.1) # 加 0.1 防除零报错
+        score += 10.0 / (closest_food_dist + 0.1)
+        
+        # 🌟 新增：所有豆子的全局重心引力，彻底打破局部对称
+        avg_x = sum(f[0] for f in food_list) / len(food_list)
+        avg_y = sum(f[1] for f in food_list) / len(food_list)
+        dist_to_center = abs(pacman_pos[0] - avg_x) + abs(pacman_pos[1] - avg_y)
+        score += 2.0 / (dist_to_center + 0.1)
 
-    # 2. 战略目标：强烈鼓励吃大药丸 (地图上剩下的大药丸越少，得分越高)
-    score -= len(capsules) * 30.0 
+    # ==========================================
+    # 3. 战略目标：强烈鼓励吃大药丸
+    # 剩下的大药丸越少，得分越高
+    # ==========================================
+    score -= len(capsules) * 50.0
 
-    # 3. 极速幽灵威胁评估
+    # ==========================================
+    # 4. 极速幽灵威胁评估 (纯数学极速计算)
+    # ==========================================
     for ghost in ghost_states:
         ghost_pos = ghost.getPosition()
         dist = util.manhattanDistance(pacman_pos, ghost_pos)
         
         if dist > 0:
             if ghost.scaredTimer > 0:
-                # 幽灵惊吓中：化身猎手，强烈吸引
+                # 幽灵惊吓中：化身猎手，强烈吸引 (药效时间内疯狂追杀)
                 score += 200.0 / dist
             else:
-                # 幽灵正常状态：极度危险，半径 2 以内强烈排斥
+                # 幽灵正常状态：极度危险！
+                # 只有当幽灵逼近到 2 步以内时才触发恐慌扣分，防止吃豆人过度胆小
                 if dist <= 2:
                     score -= 500.0 / dist
 
     return score
-
 
 
 
@@ -55,6 +79,9 @@ class Q2_Agent(Agent):
         self.index = 0 # Pacman is always agent index 0
         self.evaluationFunction = util.lookup(evalFn, globals())
         self.depth = int(depth)
+
+        # 🌟 新增：吃豆人的短期记忆中枢（用于记录最近走过的真实物理坐标）
+        self.position_history = []
 
     @log_function
     def getAction(self, gameState: GameState):
@@ -144,6 +171,16 @@ class Q2_Agent(Agent):
                     beta = min(beta, v)
                 return v
 
+
+        curr_pos = gameState.getPacmanPosition()
+        self.position_history.append(curr_pos)
+        
+        # 保持短期记忆：不要记太长，比如只记最近的 5 步（可根据抽搐情况调大）
+        # 如果记太多，吃豆人走远了再想回来吃漏掉的豆子时会被无辜惩罚
+        if len(self.position_history) > 5:
+            self.position_history.pop(0)
+
+        
         # ==========================================================
         # 顶层调用逻辑：站在树的根节点，为吃豆人挑选动作
         # ==========================================================
@@ -158,6 +195,18 @@ class Q2_Agent(Agent):
             
             # 从根节点往下搜，交给第 1 个幽灵评估这步棋的后果
             score = alpha_beta(successor, self.depth, 1, alpha, beta)
+
+            # ==========================================================
+            # 🌟 核心记忆惩罚机制：秋后算账！
+            # ==========================================================
+            next_pos = successor.getPacmanPosition()
+            # 看看这步即将走去的坐标，在短期记忆里出现了几次
+            visit_count = self.position_history.count(next_pos)
+            
+            if visit_count > 0:
+                # 出现次数越多，扣分呈“指数/倍数级”恐怖增长！
+                # 比如：去过 1 次扣 300，去过 2 次扣 1200，去过 3 次扣 2700！
+                score -= (visit_count ** 2) * 300.0
             
             # 记录能带来最高分的那个动作
             if score > max_score:
